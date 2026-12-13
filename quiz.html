@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAYE — Find Your Tea</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">🌿 CHAYE</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="quiz.html" class="active">Find Your Tea</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+    <a href="cart.html" class="nav-cta">Mulai menjelajah<span class="cart-count"></span> ↗</a>
+  </header>
+
+  <!-- Step 1: Mood -->
+  <section id="step-1" class="section">
+    <p class="eyebrow">FIND YOUR TEA · 01/02 — MULAI DARI SUASANA HATI</p>
+    <h1 class="serif" style="font-size:48px; color:var(--green-dark); margin-bottom:10px;">Bagaimana mood kamu hari ini?</h1>
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:32px;">Dengarkan dirimu sejenak. Pilih satu suasana, kami temukan teh yang menemanimu.</p>
+
+    <div class="grid-4" id="mood-cards">
+      <div class="select-card selected" data-mood="Santai" onclick="selectMood(this)">
+        <img src="assets/hero-bg.png" alt="Santai" />
+        <div class="select-card-body">
+          <div class="select-card-top"><h3>Santai</h3><span class="radio-dot">✓</span></div>
+          <p class="card-desc">Jeda kecil, napas lebih pelan.</p>
+        </div>
+      </div>
+
+      <div class="select-card" data-mood="Fokus" onclick="selectMood(this)">
+        <img src="assets/teh-hijau.png" alt="Fokus" />
+        <div class="select-card-body">
+          <div class="select-card-top"><h3>Fokus</h3><span class="radio-dot">✓</span></div>
+          <p class="card-desc">Ruang untuk pikiran yang jernih.</p>
+        </div>
+      </div>
+
+      <div class="select-card" data-mood="Semangat" onclick="selectMood(this)">
+        <img src="assets/pucuk-daun.png" alt="Semangat" />
+        <div class="select-card-body">
+          <div class="select-card-top"><h3>Semangat</h3><span class="radio-dot">✓</span></div>
+          <p class="card-desc">Kesegaran untuk langkah baru.</p>
+        </div>
+      </div>
+
+      <div class="select-card" data-mood="Hangat" onclick="selectMood(this)">
+        <img src="assets/teh-hitam.png" alt="Hangat" />
+        <div class="select-card-body">
+          <div class="select-card-top"><h3>Hangat</h3><span class="radio-dot">✓</span></div>
+          <p class="card-desc">Nyaman dalam setiap tegukan.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-bar">
+      <span>Pertanyaan 1 dari 2 · Tak ada jawaban yang salah.</span>
+      <button class="btn-pill btn-green" onclick="goStep(2)">Lanjutkan →</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Kafein -->
+  <section id="step-2" class="section" style="display:none;">
+    <div class="two-col">
+      <div>
+        <img src="assets/teh-oolong.png" alt="Seduhan teh" style="width:100%; height:420px; object-fit:cover; border-radius:12px;" />
+      </div>
+      <div>
+        <p class="eyebrow">FIND YOUR TEA · PERTANYAAN 2 DARI 2</p>
+        <p style="font-size:13px; color:var(--green-muted); margin-bottom:8px;">Suasana pilihanmu: <strong id="chosen-mood-label">Santai</strong></p>
+        <h2 style="font-size:44px; color:var(--green-dark); line-height:1.1; margin-bottom:12px;">Pilih tingkat kafein yang kamu inginkan.</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:24px;">Sesuaikan dengan ritmemu. Satu pilihan lagi menuju secangkir yang pas.</p>
+
+        <div class="grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:28px;" id="caffeine-cards">
+          <div class="select-card selected" data-caffeine="Rendah" onclick="selectCaffeine(this)" style="padding:16px;">
+            <div class="select-card-top"><h3>Rendah</h3><span class="radio-dot">✓</span></div>
+            <p class="card-desc">Seduhan ringan untuk jeda yang tenang.</p>
+          </div>
+          <div class="select-card" data-caffeine="Sedang" onclick="selectCaffeine(this)" style="padding:16px;">
+            <div class="select-card-top"><h3>Sedang</h3><span class="radio-dot">✓</span></div>
+            <p class="card-desc">Sedikit dorongan untuk menemani harimu.</p>
+          </div>
+          <div class="select-card" data-caffeine="Tinggi" onclick="selectCaffeine(this)" style="padding:16px;">
+            <div class="select-card-top"><h3>Tinggi</h3><span class="radio-dot">✓</span></div>
+            <p class="card-desc">Karakter teh yang lebih kuat dan penuh.</p>
+          </div>
+          <div class="select-card" data-caffeine="Tanpa Kafein" onclick="selectCaffeine(this)" style="padding:16px;">
+            <div class="select-card-top"><h3>Tanpa Kafein</h3><span class="radio-dot">✓</span></div>
+            <p class="card-desc">Pilihan segar tanpa kandungan kafein.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn-pill btn-outline" onclick="goStep(1)">← Kembali</button>
+          <button class="btn-pill btn-green" onclick="showResult()">Lihat Rekomendasi ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: Your Tea Match -->
+  <section id="step-3" class="section" style="display:none;">
+    <div class="two-col">
+      <div class="card-img-wrap" style="height:440px;">
+        <img id="match-img" src="assets/teh-hijau.png" alt="Tea Match" />
+        <span class="badge-pill">YOUR TEA MATCH</span>
+      </div>
+      <div>
+        <p class="eyebrow">SEDUHAN UNTUK JEDA KECILMU · 2 DARI 2 SELESAI</p>
+        <h1 id="match-name" style="font-size:50px; color:var(--green-dark); line-height:1.08; margin-bottom:14px;">Signature Jasmine Green Tea</h1>
+        <p id="match-desc" style="font-size:14px; color:var(--text-muted); margin-bottom:20px;"></p>
+
+        <div class="chips-row" id="match-tags" style="margin-bottom:24px;"></div>
+
+        <div style="display:flex; gap:36px; padding:18px 0; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft); margin-bottom:24px;">
+          <div><p class="eyebrow">KAFEIN</p><strong id="match-caffeine">Rendah</strong></div>
+          <div><p class="eyebrow">MOOD</p><strong id="match-mood">Santai</strong></div>
+          <div><p class="eyebrow">PER CANGKIR</p><strong id="match-price">Rp28.000</strong></div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+          <a id="match-order-btn" href="customize.html?id=jasmine-green" class="btn-pill btn-green">Pesan Sekarang ↗</a>
+          <button class="btn-pill btn-outline" onclick="goStep(1)">Coba Lagi ↺</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted);">Buat lebih personal: atur sugar dan ice saat memesan.</p>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:44px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+      <div>
+        <h3 style="font-size:26px; color:var(--green-dark);">A cup that feels like you.</h3>
+        <p id="match-summary" style="font-size:13px; color:var(--text-muted);">Rekomendasi berdasarkan pilihan Santai + Rendah.</p>
+      </div>
+      <a href="menu.html" class="btn-pill btn-outline">Explore Menu ↗</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <span class="brand" style="font-size:18px;">🌿 CHAYE</span>
+      <span>Ruang kecil untuk cerita teh.</span>
+    </div>
+    <div class="footer-links">
+      <a href="story.html">Tentang kami</a>
+      <a href="cart.html">Sapa kami ↗</a>
+    </div>
+    <span>© 2026 CHAYE. Diracik dengan rasa.</span>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>
+    let selectedMood = 'Santai';
+    let selectedCaffeine = 'Rendah';
+
+    function selectMood(el) {
+      document.querySelectorAll('#mood-cards .select-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedMood = el.dataset.mood;
+      document.getElementById('chosen-mood-label').textContent = selectedMood;
+    }
+
+    function selectCaffeine(el) {
+      document.querySelectorAll('#caffeine-cards .select-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedCaffeine = el.dataset.caffeine;
+    }
+
+    function goStep(step) {
+      document.getElementById('step-1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('step-2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('step-3').style.display = step === 3 ? 'block' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showResult() {
+      let match = CHAYE_MENU.find(m => m.mood === selectedMood && m.caffeine === selectedCaffeine)
+               || CHAYE_MENU.find(m => m.caffeine === selectedCaffeine)
+               || CHAYE_MENU[0];
+
+      document.getElementById('match-img').src = match.img;
+      document.getElementById('match-name').textContent = match.name;
+      document.getElementById('match-desc').textContent = match.desc;
+      document.getElementById('match-caffeine').textContent = match.caffeine;
+      document.getElementById('match-mood').textContent = selectedMood;
+      document.getElementById('match-price').textContent = formatRupiah(match.price);
+      document.getElementById('match-order-btn').href = `customize.html?id=${match.id}`;
+      document.getElementById('match-summary').textContent = `Rekomendasi berdasarkan pilihan ${selectedMood} + ${selectedCaffeine}. Kamu tetap bebas menjelajahi rasa lainnya di Full Menu.`;
+
+      const tags = match.notes.split(' · ');
+      document.getElementById('match-tags').innerHTML = tags.map(t => `<span class="chip">${t}</span>`).join('');
+
+      goStep(3);
+    }
+  </script>
+</body>
+</html>

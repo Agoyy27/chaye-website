@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAYE — Cart & Self Pick-Up</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">🌿 CHAYE</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="quiz.html">Find Your Tea</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+    <a href="cart.html" class="nav-cta">Mulai menjelajah<span class="cart-count"></span> ↗</a>
+  </header>
+
+  <section class="page-header">
+    <p class="eyebrow">CART & SELF PICK-UP</p>
+    <h1>Jeda baikmu, hampir siap.</h1>
+    <p>Periksa racikanmu dan tentukan waktu mengambilnya. Kami siapkan dengan sepenuh hati.</p>
+  </section>
+
+  <section class="section">
+    <div class="two-col">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="font-size:32px; color:var(--green-dark);">Pesananmu</h2>
+          <span id="cart-item-count" style="font-size:13px; color:var(--text-muted);">0 item</span>
+        </div>
+
+        <div id="cart-list"></div>
+
+        <div style="margin-top:20px;">
+          <a href="menu.html" class="text-link">← Tambah menu lainnya</a>
+        </div>
+
+        <div class="panel-box" style="margin-top:32px;">
+          <h3 style="font-size:26px; color:var(--green-dark); margin-bottom:16px;">🛍️ Self Pick-Up Details</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label for="cust-name">Nama pemesan</label>
+              <input type="text" id="cust-name" class="input-field" placeholder="Contoh: Nadia Putri" required />
+            </div>
+            <div class="form-group">
+              <label for="cust-wa">Nomor kontak (WhatsApp)</label>
+              <input type="tel" id="cust-wa" class="input-field" placeholder="0812 0000 0042" />
+            </div>
+          </div>
+
+          <label style="font-size:12.5px; font-weight:500; display:block; margin-bottom:8px;">Waktu pengambilan</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="select-card selected" id="opt-now" onclick="setPickupTime('Ambil sekarang (±15 menit)')" style="padding:14px;">
+              <div class="select-card-top"><strong style="font-size:14px;">Ambil sekarang</strong><span class="radio-dot">✓</span></div>
+              <p class="card-desc">±15 menit setelah dikonfirmasi</p>
+            </div>
+            <div class="select-card" id="opt-later" onclick="setPickupTime('Pilih jam khusus (+30 menit)')" style="padding:14px;">
+              <div class="select-card-top"><strong style="font-size:14px;">Pilih jam khusus</strong><span class="radio-dot">✓</span></div>
+              <p class="card-desc">Tentukan waktu pengambilan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h3 style="font-size:28px; color:var(--green-dark); margin-bottom:16px;">Ringkasan pesanan</h3>
+        <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:10px;">
+          <span style="color:var(--text-muted);">Subtotal</span>
+          <span id="summary-subtotal">Rp0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13.5px; padding-bottom:14px; border-bottom:1px solid var(--border-soft); margin-bottom:14px;">
+          <span style="color:var(--text-muted);">Self pick-up</span>
+          <span>Rp0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>Total</strong>
+          <strong id="summary-total" style="font-size:22px; color:var(--green-dark);">Rp0</strong>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:20px;">Harga sudah termasuk pajak. Bayar di kasir saat mengambil pesanan.</p>
+
+        <button class="btn-pill btn-green" style="width:100%;" onclick="confirmOrder()">Konfirmasi Pesanan ↗</button>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-top:12px;">Pastikan nama, nomor kontak, dan pilihan racikan sudah sesuai sebelum mengonfirmasi.</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/script.js"></script>
+  <script>
+    let pickupTime = 'Ambil sekarang (±15 menit)';
+
+    function setPickupTime(val) {
+      pickupTime = val;
+      document.getElementById('opt-now').classList.toggle('selected', val.includes('sekarang'));
+      document.getElementById('opt-later').classList.toggle('selected', !val.includes('sekarang'));
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const list = document.getElementById('cart-list');
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+
+      document.getElementById('cart-item-count').textContent = `${totalQty} item`;
+      document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
+      document.getElementById('summary-total').textContent = formatRupiah(subtotal);
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="panel-box"><p class="card-desc">Keranjangmu masih kosong. Yuk pilih teh favoritmu di menu!</p></div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div class="cart-item-left">
+            <img src="${item.img}" alt="${item.name}" />
+            <div>
+              <h3 style="font-size:22px; color:var(--green-dark);">${item.name}</h3>
+              <p class="card-desc">Sugar ${item.sugar} · ${item.ice} ${item.note ? '· ' + item.note : ''}</p>
+              <div style="display:flex; align-items:center; gap:14px; margin-top:8px;">
+                <div class="qty-box" style="padding:3px 10px;">
+                  <button class="qty-btn" onclick="updateItemQty(${idx}, -1)">−</button>
+                  <span style="font-size:13px;">${item.qty}</span>
+                  <button class="qty-btn" onclick="updateItemQty(${idx}, 1)">+</button>
+                </div>
+                <a href="customize.html?id=${item.id}" style="font-size:12px; color:var(--green-dark);">Ubah racikan</a>
+                <button onclick="removeItem(${idx})" style="background:none; border:none; font-size:12px; color:#9e3b3b; cursor:pointer;">🗑️ Hapus</button>
+              </div>
+            </div>
+          </div>
+          <strong style="color:var(--green-dark);">${formatRupiah(item.price * item.qty)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function updateItemQty(idx, delta) {
+      const cart = getCart();
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(idx) {
+      const cart = getCart();
+      cart.splice(idx, 1);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function confirmOrder() {
+      const cart = getCart();
+      if (cart.length === 0) {
+        showToast('Tambahkan minimal 1 menu dulu ya!');
+        return;
+      }
+      const customerName = document.getElementById('cust-name').value.trim() || 'Nadia Putri';
+      const orderNumber = '#CHAYE-' + Math.floor(100 + Math.random() * 900);
+      const orderData = {
+        orderNumber,
+        customerName,
+        pickupTime,
+        items: cart,
+        total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+        createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      localStorage.setItem('chaye_last_order', JSON.stringify(orderData));
+      localStorage.removeItem('chaye_cart');
+      triggerWebNotification('CHAYE — Pesanan Diterima!', `Pesanan ${orderNumber} atas nama ${customerName} sedang kami racik.`);
+      setTimeout(() => { window.location.href = 'status.html'; }, 900);
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>

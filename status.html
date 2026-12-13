@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAYE — Live Order Status</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">🌿 CHAYE</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="quiz.html">Find Your Tea</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+    <a href="menu.html" class="nav-cta">Kembali ke Menu ↗</a>
+  </header>
+
+  <section class="section">
+    <p class="eyebrow">LIVE ORDER STATUS</p>
+    <h1 id="status-headline" style="font-size:50px; color:var(--green-dark); line-height:1.08; margin-bottom:10px;">Sedang kami racik, perlahan.</h1>
+    <p id="status-sub" style="font-size:14px; color:var(--text-muted); margin-bottom:28px;">Daun pilihan, air pada suhu yang tepat, dan sedikit waktu. Tehmu sedang disiapkan.</p>
+
+    <div class="panel-box" style="margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <p class="eyebrow" id="order-owner">PESANAN ATAS NAMA TAMU CHAYE</p>
+          <h2 id="order-code" style="font-size:38px; color:var(--green-dark);">#CHAYE-042</h2>
+        </div>
+        <span class="chip active" id="order-badge">Sedang diseduh (±15 menit)</span>
+      </div>
+
+      <div class="tracker-steps">
+        <div class="step-card done">
+          <strong>1. Pesanan Diterima</strong>
+          <p class="card-desc" id="step-1-time">Terkonfirmasi</p>
+        </div>
+        <div class="step-card done" id="step-2-card">
+          <strong>2. Sedang Diracik</strong>
+          <p class="card-desc" id="step-2-desc">Sedang diseduh</p>
+        </div>
+        <div class="step-card" id="step-3-card">
+          <strong>3. Siap Diambil</strong>
+          <p class="card-desc" id="step-3-desc">Menunggu racikan selesai</p>
+        </div>
+      </div>
+
+      <div id="order-items-summary" style="border-top:1px solid var(--border-soft); padding-top:16px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; flex-wrap:wrap; gap:12px;">
+        <button class="btn-pill btn-green" onclick="markReady()">Simulasikan Pesanan Siap Diambil 🔔</button>
+        <a href="menu.html" class="btn-pill btn-outline">Kembali ke Menu ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/script.js"></script>
+  <script>
+    const order = JSON.parse(localStorage.getItem('chaye_last_order') || 'null');
+
+    if (order) {
+      document.getElementById('order-owner').textContent = `PESANAN ATAS NAMA ${order.customerName.toUpperCase()}`;
+      document.getElementById('order-code').textContent = order.orderNumber;
+      document.getElementById('status-sub').textContent = `Daun pilihan, air pada suhu yang tepat, dan sedikit waktu. Tehmu sedang disiapkan, ${order.customerName}.`;
+      document.getElementById('step-1-time').textContent = `${order.createdAt} · Terkonfirmasi`;
+
+      document.getElementById('order-items-summary').innerHTML = order.items.map(i => `
+        <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:8px;">
+          <span>${i.qty}x <strong>${i.name}</strong> (Sugar ${i.sugar} · ${i.ice})</span>
+          <span>${formatRupiah(i.price * i.qty)}</span>
+        </div>
+      `).join('') + `
+        <div style="display:flex; justify-content:space-between; font-size:15px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft);">
+          <strong>Total bayar di kasir</strong>
+          <strong style="color:var(--green-dark);">${formatRupiah(order.total)}</strong>
+        </div>
+      `;
+    }
+
+    function markReady() {
+      const code = order ? order.orderNumber : '#CHAYE-042';
+      const name = order ? order.customerName : 'Nadia';
+      document.getElementById('status-headline').textContent = 'Secangkirmu sudah siap.';
+      document.getElementById('status-sub').textContent = `Terima kasih sudah menunggu, ${name}. Saatnya menikmati jedamu.`;
+      document.getElementById('order-badge').textContent = 'Ready for Pickup!';
+      document.getElementById('step-2-desc').textContent = 'Selesai diseduh';
+      document.getElementById('step-3-card').classList.add('done');
+      document.getElementById('step-3-desc').textContent = 'Silakan ke kasir';
+      triggerWebNotification('CHAYE — Pesananmu siap diambil!', `${code} sudah siap. Silakan menuju kasir dan tunjukkan nomor pesananmu.`);
+    }
+  </script>
+</body>
+</html>

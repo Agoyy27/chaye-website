@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAYE — Customize Your Cup</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">🌿 CHAYE</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html" class="active">Menu</a>
+      <a href="quiz.html">Find Your Tea</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+    <a href="cart.html" class="nav-cta">Mulai menjelajah<span class="cart-count"></span> ↗</a>
+  </header>
+
+  <section class="section">
+    <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:24px;">
+      <a href="menu.html">Menu</a> / <span id="crumb-cat">Artisanal Tea</span> / Customize
+    </p>
+
+    <div class="two-col">
+      <div>
+        <img id="cust-img" src="assets/teh-hijau.png" alt="Drink" style="width:100%; height:420px; object-fit:cover; border-radius:12px; margin-bottom:16px;" />
+        <div class="chips-row" id="cust-tags"></div>
+        <p id="cust-desc" style="font-size:13.5px; color:var(--text-muted); margin-top:14px;"></p>
+      </div>
+
+      <div class="panel-box">
+        <p class="eyebrow">CUSTOMIZE YOUR CUP</p>
+        <h1 id="cust-name" style="font-size:42px; color:var(--green-dark); line-height:1.1; margin-bottom:6px;">Signature Jasmine Green Tea</h1>
+        <p id="cust-price" style="font-size:18px; font-weight:600; color:var(--green-dark); margin-bottom:12px;">Rp28.000</p>
+        <p style="font-size:12.5px; color:var(--text-muted); padding-bottom:16px; border-bottom:1px solid var(--border-soft); margin-bottom:20px;">Harga tetap sama untuk semua pilihan sugar dan ice.</p>
+
+        <div class="form-group">
+          <label>Sugar level <span style="float:right; color:var(--text-muted); font-weight:400;">Pilih satu</span></label>
+          <div class="chips-row" id="sugar-options">
+            <button type="button" class="chip" data-val="0%">0%</button>
+            <button type="button" class="chip active" data-val="25%">✓ 25%</button>
+            <button type="button" class="chip" data-val="50%">50%</button>
+            <button type="button" class="chip" data-val="75%">75%</button>
+            <button type="button" class="chip" data-val="100%">100%</button>
+          </div>
+          <p id="sugar-hint" style="font-size:12px; color:var(--text-muted); margin-top:8px;">25% — sedikit manis, rasa teh tetap terasa.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Ice level <span style="float:right; color:var(--text-muted); font-weight:400;">Pilih satu</span></label>
+          <div class="chips-row" id="ice-options">
+            <button type="button" class="chip" data-val="No Ice">No Ice</button>
+            <button type="button" class="chip active" data-val="Less Ice">✓ Less Ice</button>
+            <button type="button" class="chip" data-val="Normal Ice">Normal Ice</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cust-note">Catatan tambahan (opsional)</label>
+          <input type="text" id="cust-note" class="input-field" placeholder="Misalnya: pisahkan sedotan." />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:22px 0;">
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+            <strong id="cust-qty">1</strong>
+            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:12px; color:var(--text-muted); display:block;">Subtotal</span>
+            <strong id="cust-subtotal" style="font-size:20px; color:var(--green-dark);">Rp28.000</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-pill btn-green" style="width:100%;" onclick="saveCustomDrink()">Simpan Pilihan ✓</button>
+        <p id="saved-summary" style="font-size:12px; color:var(--text-muted); margin-top:10px; text-align:center;">Pilihan: Sugar 25% · Less Ice · 1 minuman.</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/script.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const drinkId = urlParams.get('id') || 'jasmine-green';
+    const drink = CHAYE_MENU.find(m => m.id === drinkId) || CHAYE_MENU[0];
+
+    let chosenSugar = '25%';
+    let chosenIce = 'Less Ice';
+    let qty = 1;
+
+    document.getElementById('crumb-cat').textContent = drink.category;
+    document.getElementById('cust-img').src = drink.img;
+    document.getElementById('cust-name').textContent = drink.name;
+    document.getElementById('cust-desc').textContent = drink.desc;
+    document.getElementById('cust-price').textContent = formatRupiah(drink.price);
+    document.getElementById('cust-tags').innerHTML = drink.notes.split(' · ').map(t => `<span class="chip">${t}</span>`).join('');
+
+    function updateSummary() {
+      document.getElementById('cust-qty').textContent = qty;
+      document.getElementById('cust-subtotal').textContent = formatRupiah(drink.price * qty);
+      document.getElementById('saved-summary').textContent = `Pilihan: Sugar ${chosenSugar} · ${chosenIce} · ${qty} minuman.`;
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, qty + delta);
+      updateSummary();
+    }
+
+    document.querySelectorAll('#sugar-options .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sugar-options .chip').forEach(b => { b.classList.remove('active'); b.textContent = b.dataset.val; });
+        btn.classList.add('active');
+        btn.textContent = '✓ ' + btn.dataset.val;
+        chosenSugar = btn.dataset.val;
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('#ice-options .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ice-options .chip').forEach(b => { b.classList.remove('active'); b.textContent = b.dataset.val; });
+        btn.classList.add('active');
+        btn.textContent = '✓ ' + btn.dataset.val;
+        chosenIce = btn.dataset.val;
+        updateSummary();
+      });
+    });
+
+    function saveCustomDrink() {
+      const note = document.getElementById('cust-note').value.trim();
+      addToCart(drink.id, { sugar: chosenSugar, ice: chosenIce, note, qty });
+      setTimeout(() => { window.location.href = 'cart.html'; }, 700);
+    }
+
+    updateSummary();
+  </script>
+</body>
+</html>

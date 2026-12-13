@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAYE — Full Menu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">🌿 CHAYE</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html" class="active">Menu</a>
+      <a href="quiz.html">Find Your Tea</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+    <a href="cart.html" class="nav-cta">Mulai menjelajah<span class="cart-count"></span> ↗</a>
+  </header>
+
+  <section class="page-header">
+    <p class="eyebrow">FULL MENU · CHAYE SIGNATURE</p>
+    <h1>Secangkir untuk setiap cerita.</h1>
+    <p>Teh pilihan, racikan lembut, dan teman kecil untuk jedamu. Pesan, lalu ambil di kedai (Self pick-up · Diracik setelah dipesan).</p>
+
+    <div class="chips-row" style="margin-top:24px;" id="category-tabs">
+      <button class="chip active" data-cat="All">✓ All</button>
+      <button class="chip" data-cat="Artisanal Tea">Artisanal Tea</button>
+      <button class="chip" data-cat="Milk Tea">Milk Tea</button>
+      <button class="chip" data-cat="Mocktail Tea">Mocktail Tea</button>
+      <button class="chip" data-cat="Pastry">Pastry</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="grid-3" id="menu-grid"></div>
+  </section>
+
+  <section class="cta-banner">
+    <div>
+      <p class="eyebrow">BUTUH REKOMENDASI?</p>
+      <h2>Belum tahu harus mulai dari mana?</h2>
+      <p>Dua pertanyaan singkat untuk menemukan teh yang sesuai suasana hatimu.</p>
+    </div>
+    <a href="quiz.html" class="btn-pill btn-cream">Find Your Tea ↗</a>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <span class="brand" style="font-size:18px;">🌿 CHAYE</span>
+      <span>Ruang kecil untuk cerita teh.</span>
+    </div>
+    <div class="footer-links">
+      <a href="story.html">Tentang kami</a>
+      <a href="cart.html">Sapa kami ↗</a>
+    </div>
+    <span>© 2026 CHAYE. Diracik dengan rasa.</span>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const typeFilter = params.get('type');
+
+    function renderMenu(category = 'All') {
+      const grid = document.getElementById('menu-grid');
+      let items = CHAYE_MENU;
+
+      if (category !== 'All') {
+        items = items.filter(i => i.category === category);
+      } else if (typeFilter) {
+        items = items.filter(i => i.teaType === typeFilter);
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="tea-card">
+          <div class="card-img-wrap">
+            <img src="${item.img}" alt="${item.name}" />
+            <span class="badge-pill">${item.category}</span>
+          </div>
+          <h3 style="font-size:25px; color:var(--green-dark);">${item.name}</h3>
+          <p class="notes">${item.notes}</p>
+          <p class="card-desc">${item.desc}</p>
+          <div class="menu-meta-row">
+            <span class="price">${formatRupiah(item.price)}</span>
+            <div class="menu-btns">
+              <a href="customize.html?id=${item.id}" class="btn-pill btn-outline btn-sm">Customize</a>
+              <button class="btn-pill btn-green btn-sm" onclick="addToCart('${item.id}')">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#category-tabs .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#category-tabs .chip').forEach(b => {
+          b.classList.remove('active');
+          b.textContent = b.dataset.cat;
+        });
+        btn.classList.add('active');
+        btn.textContent = '✓ ' + btn.dataset.cat;
+        window.history.replaceState({}, '', 'menu.html');
+        renderMenu(btn.dataset.cat);
+      });
+    });
+
+    renderMenu('All');
+  </script>
+</body>
+</html>
